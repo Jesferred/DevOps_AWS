@@ -43,7 +43,9 @@ def probe(url: str, timeout: float) -> dict:
         raw.connect(addr)
         mark("connect_ms")
 
-        with ssl.create_default_context().wrap_socket(raw, server_hostname=host) as tls:
+        tls_context = ssl.create_default_context()
+        tls_context.minimum_version = ssl.TLSVersion.TLSv1_2
+        with tls_context.wrap_socket(raw, server_hostname=host) as tls:
             mark("tls_ms")
             cert_expires = ssl.cert_time_to_seconds(tls.getpeercert()["notAfter"])
 
